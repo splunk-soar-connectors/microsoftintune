@@ -36,7 +36,6 @@ from phantom_common import paths
 
 from microsoftintune_consts import *
 
-
 MAX_END_OFFSET_VAL = 2147483646
 APP_ID = "430a2c79-cde5-41af-aec3-0b9fdf65da3e"
 
