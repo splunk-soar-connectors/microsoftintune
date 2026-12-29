@@ -918,7 +918,7 @@ class MicrosoftIntuneConnector(BaseConnector):
             auth_status_file_path = _get_file_path(self._asset_id, is_state_file=False)
             self.save_progress("\nWaiting for authorization to complete...")
 
-            for i in range(0, 40):
+            for _i in range(0, 40):
                 if auth_status_file_path.is_file():
                     completed = True
                     auth_status_file_path.unlink()
