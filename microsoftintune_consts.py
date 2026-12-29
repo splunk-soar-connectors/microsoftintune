@@ -31,11 +31,17 @@ MS_AZURE_TOKEN_STRING = "token"
 MS_AZURE_ACCESS_TOKEN_STRING = "access_token"
 MS_AZURE_REFRESH_TOKEN_STRING = "refresh_token"
 
-MS_AZURE_BASE_URL_NOT_FOUND_MESSAGE = "SOAR Base URL not found in System Settings. Please specify this value in System Settings."
-MS_AZURE_HTML_ERROR = "Bad Request Bad Request - Invalid URL HTTP Error 400. The request URL is invalid."
+MS_AZURE_BASE_URL_NOT_FOUND_MESSAGE = (
+    "SOAR Base URL not found in System Settings. Please specify this value in System Settings."
+)
+MS_AZURE_HTML_ERROR = (
+    "Bad Request Bad Request - Invalid URL HTTP Error 400. The request URL is invalid."
+)
 MS_AZURE_NEXT_LINK_STRING = "@odata.nextLink"
 MS_AZURE_PAGE_SIZE = 999
-MS_AZURE_ERROR_MESSAGE_UNKNOWN = "Unknown error occurred. Please check the asset configuration and|or action parameters."
+MS_AZURE_ERROR_MESSAGE_UNKNOWN = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters."
+)
 
 # status codes
 MS_AZURE_BAD_REQUEST_CODE = 400
@@ -66,8 +72,12 @@ MS_AZURE_STATE_FILE_CORRUPT_ERROR = (
     "Error occurred while loading the state file due to it's unexpected format. "
     "Resetting the state file with the default format. Please test the connectivity."
 )
-MS_AZURE_RESPONSE_ERROR_MESSAGE = "Error from server. Status Code: {status_code}. Data from server: \n{error_text}\n"
-MS_AZURE_PROCESS_RESPONSE_ERROR_MESSAGE = "Can't process response from server. Status Code: {status_code} Data from server: {content}"
+MS_AZURE_RESPONSE_ERROR_MESSAGE = (
+    "Error from server. Status Code: {status_code}. Data from server: \n{error_text}\n"
+)
+MS_AZURE_PROCESS_RESPONSE_ERROR_MESSAGE = (
+    "Can't process response from server. Status Code: {status_code} Data from server: {content}"
+)
 MS_ADMIN_CONSENT_ERROR_MESSAGE = "Admin consent not received"
 MS_AUTHORIZATION_ERROR_MESSAGE = "Authorization code not received or not given"
 MS_STATE_FILE_ERROR_MESSAGE = "Unable to load state file"
