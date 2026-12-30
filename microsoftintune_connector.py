@@ -34,7 +34,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from phantom_common import paths
 
-from microsoftintune_consts import *
+import microsoftintune_consts as consts
 
 MAX_END_OFFSET_VAL = 2147483646
 APP_ID = "430a2c79-cde5-41af-aec3-0b9fdf65da3e"
@@ -53,14 +53,14 @@ def _handle_login_redirect(request, key):
         return HttpResponse(
             "ERROR: Asset ID not found in URL",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
     state = _load_app_state(asset_id)
     if not state:
         return HttpResponse(
             "ERROR: Invalid asset_id",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
     presented_nonce = request.GET.get("state_nonce", "")
     stored_nonce = state.get("oauth_state_nonce", "")
@@ -68,14 +68,14 @@ def _handle_login_redirect(request, key):
         return HttpResponse(
             "ERROR: Invalid OAuth state",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
     url = state.get(key)
     if not url:
         return HttpResponse(
             f"App state is invalid, {key} not found.",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
     response = HttpResponse(status=302)
     response["Location"] = url
@@ -196,7 +196,7 @@ def _load_app_state(asset_id, app_connector=None):
         state = _decrypt_state(state, asset_id)
     except Exception as e:
         if app_connector:
-            app_connector.error_print(f"{MS_AZURE_DECRYPTION_ERROR}: {e!s}")
+            app_connector.error_print(f"{consts.MS_AZURE_DECRYPTION_ERROR}: {e!s}")
         state = {}
 
     return state
@@ -222,7 +222,7 @@ def _save_app_state(state, asset_id, app_connector):
         state = _encrypt_state(state, asset_id)
     except Exception as e:
         if app_connector:
-            app_connector.error_print(f"{MS_AZURE_ENCRYPTION_ERROR}: {e!s}")
+            app_connector.error_print(f"{consts.MS_AZURE_ENCRYPTION_ERROR}: {e!s}")
         return phantom.APP_ERROR
 
     if app_connector:
@@ -250,7 +250,7 @@ def _handle_login_response(request):
         return HttpResponse(
             f"ERROR: Asset ID not found in URL\n{json.dumps(request.GET)}",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     asset_id, presented_nonce = oauth_state.split(":", 1)
@@ -258,7 +258,7 @@ def _handle_login_response(request):
         return HttpResponse(
             "ERROR: Invalid OAuth state",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     state = _load_app_state(asset_id)
@@ -267,7 +267,7 @@ def _handle_login_response(request):
         return HttpResponse(
             "ERROR: Invalid OAuth state",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     # Check for error in URL
@@ -282,7 +282,7 @@ def _handle_login_response(request):
         return HttpResponse(
             f"Server returned {message}",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     code = request.GET.get("code")
@@ -293,7 +293,7 @@ def _handle_login_response(request):
         return HttpResponse(
             f"Error while authenticating\n{json.dumps(request.GET)}",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     state.pop("oauth_state_nonce", None)
@@ -317,7 +317,7 @@ def _handle_login_response(request):
         return HttpResponse(
             "Admin Consent declined. Please close this window and try again later.",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     # If value of admin_consent is not available, value of code is available
@@ -342,7 +342,7 @@ def _handle_rest_request(request, path_parts):
         return HttpResponse(
             "error: True, message: Invalid REST endpoint request",
             content_type="text/plain",
-            status=MS_AZURE_BAD_REQUEST_CODE,
+            status=consts.MS_AZURE_BAD_REQUEST_CODE,
         )
 
     call_type = path_parts[1]
@@ -361,7 +361,7 @@ def _handle_rest_request(request, path_parts):
                 return HttpResponse(
                     "Error: Invalid asset_id",
                     content_type="text/plain",
-                    status=MS_AZURE_BAD_REQUEST_CODE,
+                    status=consts.MS_AZURE_BAD_REQUEST_CODE,
                 )
             auth_status_file_path = _get_file_path(asset_id, is_state_file=False)
             auth_status_file_path.touch(mode=0o600, exist_ok=True)
@@ -378,7 +378,7 @@ def _handle_rest_request(request, path_parts):
     return HttpResponse(
         "error: Invalid endpoint",
         content_type="text/plain",
-        status=MS_AZURE_NOT_FOUND_CODE,
+        status=consts.MS_AZURE_NOT_FOUND_CODE,
     )
 
 
@@ -430,7 +430,7 @@ class MicrosoftIntuneConnector(BaseConnector):
             state = _decrypt_state(state, self.get_asset_id())
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            self.error_print(f"{MS_AZURE_DECRYPTION_ERROR}: {error_message}")
+            self.error_print(f"{consts.MS_AZURE_DECRYPTION_ERROR}: {error_message}")
             state = None
 
         return state
@@ -445,7 +445,7 @@ class MicrosoftIntuneConnector(BaseConnector):
             state = _encrypt_state(state, self.get_asset_id())
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            self.error_print(f"{MS_AZURE_ENCRYPTION_ERROR}: {error_message}")
+            self.error_print(f"{consts.MS_AZURE_ENCRYPTION_ERROR}: {error_message}")
             return phantom.APP_ERROR
 
         return super().save_state(state)
@@ -460,7 +460,7 @@ class MicrosoftIntuneConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_message = MS_AZURE_ERROR_MESSAGE_UNKNOWN
+        error_message = consts.MS_AZURE_ERROR_MESSAGE_UNKNOWN
 
         self._dump_error_log(e)
 
@@ -522,15 +522,15 @@ class MicrosoftIntuneConnector(BaseConnector):
         except:
             error_text = "Cannot parse error details"
 
-        message = MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
+        message = consts.MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
             status_code=status_code, error_text=error_text
         )
 
         message = message.replace("{", "{{").replace("}", "}}")
 
-        if status_code == MS_AZURE_BAD_REQUEST_CODE:
-            message = MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
-                status_code=status_code, error_text=MS_AZURE_HTML_ERROR
+        if status_code == consts.MS_AZURE_BAD_REQUEST_CODE:
+            message = consts.MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
+                status_code=status_code, error_text=consts.MS_AZURE_HTML_ERROR
             )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -569,7 +569,7 @@ class MicrosoftIntuneConnector(BaseConnector):
         )
 
         error_message = response.text.replace("{", "{{").replace("}", "}}")
-        message = MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
+        message = consts.MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
             status_code=response.status_code, error_text=error_message
         )
 
@@ -577,12 +577,12 @@ class MicrosoftIntuneConnector(BaseConnector):
         if isinstance(resp_json.get("error", {}), dict):
             if resp_json.get("error", {}).get("message"):
                 error_message = resp_json["error"]["message"]
-                message = MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
+                message = consts.MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
                     status_code=response.status_code, error_text=error_message
                 )
         else:
             error_message = resp_json["error"]
-            message = MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
+            message = consts.MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
                 status_code=response.status_code, error_text=error_message
             )
 
@@ -628,7 +628,7 @@ class MicrosoftIntuneConnector(BaseConnector):
 
         # everything else is actually an error at this point
         response_content = response.text.replace("{", "{{").replace("}", "}}")
-        message = MS_AZURE_PROCESS_RESPONSE_ERROR_MESSAGE.format(
+        message = consts.MS_AZURE_PROCESS_RESPONSE_ERROR_MESSAGE.format(
             status_code=response.status_code, content=response_content
         )
 
@@ -677,7 +677,9 @@ class MicrosoftIntuneConnector(BaseConnector):
         phantom_base_url = resp_json.get("base_url").rstrip("/")
         if not phantom_base_url:
             return (
-                action_result.set_status(phantom.APP_ERROR, MS_AZURE_BASE_URL_NOT_FOUND_MESSAGE),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.MS_AZURE_BASE_URL_NOT_FOUND_MESSAGE
+                ),
                 None,
             )
         return phantom.APP_SUCCESS, phantom_base_url
@@ -751,7 +753,7 @@ class MicrosoftIntuneConnector(BaseConnector):
                 headers=headers,
                 verify=verify,
                 params=params,
-                timeout=DEFAULT_TIMEOUT,
+                timeout=consts.DEFAULT_TIMEOUT,
             )
         except Exception as e:
             error_message = (
@@ -790,7 +792,7 @@ class MicrosoftIntuneConnector(BaseConnector):
         if headers is None:
             headers = {}
 
-        token = self._state.get(MS_AZURE_TOKEN_STRING, {})
+        token = self._state.get(consts.MS_AZURE_TOKEN_STRING, {})
         expires_at = token.get("expires_at")
         try:
             if isinstance(expires_at, bool):
@@ -850,7 +852,7 @@ class MicrosoftIntuneConnector(BaseConnector):
 
             if phantom.is_fail(ret_val):
                 self.save_progress(
-                    MS_REST_URL_NOT_AVAILABLE_MESSAGE.format(error=self.get_status())
+                    consts.MS_REST_URL_NOT_AVAILABLE_MESSAGE.format(error=self.get_status())
                 )
                 return self.set_status(phantom.APP_ERROR)
 
@@ -861,7 +863,7 @@ class MicrosoftIntuneConnector(BaseConnector):
             app_state["redirect_uri"] = redirect_uri
 
             self.save_progress("-" * 175)
-            self.save_progress(MS_OAUTH_URL_MESSAGE)
+            self.save_progress(consts.MS_OAUTH_URL_MESSAGE)
             self.save_progress(redirect_uri)
 
             self._client_id = urlparse.quote(self._client_id)
@@ -877,11 +879,15 @@ class MicrosoftIntuneConnector(BaseConnector):
 
             if self._admin_access_required:
                 # Create the url for fetching administrator consent
-                admin_consent_url_base = MS_AZURE_ADMIN_CONSENT_URL.format(tenant_id=self._tenant)
+                admin_consent_url_base = consts.MS_AZURE_ADMIN_CONSENT_URL.format(
+                    tenant_id=self._tenant
+                )
             else:
                 # Create the url authorization, this is the one pointing to the oauth server side
-                admin_consent_url_base = MS_AZURE_AUTHORIZE_URL.format(tenant_id=self._tenant)
-                query_params["scope"] = MS_AZURE_CODE_GENERATION_SCOPE
+                admin_consent_url_base = consts.MS_AZURE_AUTHORIZE_URL.format(
+                    tenant_id=self._tenant
+                )
+                query_params["scope"] = consts.MS_AZURE_CODE_GENERATION_SCOPE
                 query_params["response_type"] = "code"
 
             query_string = "&".join(f"{key}={value}" for key, value in query_params.items())
@@ -907,9 +913,9 @@ class MicrosoftIntuneConnector(BaseConnector):
             self.save_progress(" ")
             self.save_progress(url_to_show)
             self.save_progress("-" * 175)
-            self.save_progress(MS_AZURE_AUTHORIZE_TROUBLESHOOT_MESSAGE)
+            self.save_progress(consts.MS_AZURE_AUTHORIZE_TROUBLESHOOT_MESSAGE)
             self.save_progress("-" * 175)
-            time.sleep(MS_AZURE_WAIT_FOR_URL_SLEEP)
+            time.sleep(consts.MS_AZURE_WAIT_FOR_URL_SLEEP)
 
             completed = False
             if not _is_valid_asset_id(self._asset_id):
@@ -924,14 +930,14 @@ class MicrosoftIntuneConnector(BaseConnector):
                     auth_status_file_path.unlink()
                     break
 
-                time.sleep(MS_TC_STATUS_SLEEP)
+                time.sleep(consts.MS_TC_STATUS_SLEEP)
 
             if not completed:
                 _get_file_path(self._asset_id).unlink(missing_ok=True)
                 self.save_progress(
                     "Authentication process does not seem to be completed. Timing out"
                 )
-                self.save_progress(MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
+                self.save_progress(consts.MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
                 return self.set_status(phantom.APP_ERROR)
 
             self.send_progress("")
@@ -940,20 +946,20 @@ class MicrosoftIntuneConnector(BaseConnector):
             self._state = _load_app_state(self._asset_id, self)
             _get_file_path(self._asset_id).unlink(missing_ok=True)
             if not self._state:
-                self.save_progress(MS_STATE_FILE_ERROR_MESSAGE)
-                self.save_progress(MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
+                self.save_progress(consts.MS_STATE_FILE_ERROR_MESSAGE)
+                self.save_progress(consts.MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
                 return action_result.set_status(phantom.APP_ERROR)
 
             self._state.setdefault("admin_consent", False)
 
             if self._admin_access_required and not self._state.get("admin_consent"):
-                self.save_progress(MS_ADMIN_CONSENT_ERROR_MESSAGE)
-                self.save_progress(MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
+                self.save_progress(consts.MS_ADMIN_CONSENT_ERROR_MESSAGE)
+                self.save_progress(consts.MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
                 return action_result.set_status(phantom.APP_ERROR)
 
             if not self._admin_access_required and not self._state.get("code"):
-                self.save_progress(MS_AUTHORIZATION_ERROR_MESSAGE)
-                self.save_progress(MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
+                self.save_progress(consts.MS_AUTHORIZATION_ERROR_MESSAGE)
+                self.save_progress(consts.MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
                 return action_result.set_status(phantom.APP_ERROR)
 
             if self._admin_access_required:
@@ -968,7 +974,7 @@ class MicrosoftIntuneConnector(BaseConnector):
                 )
                 time.sleep(30)
 
-        self.save_progress(MS_GENERATING_ACCESS_TOKEN_MESSAGE)
+        self.save_progress(consts.MS_GENERATING_ACCESS_TOKEN_MESSAGE)
         ret_val = self._get_token(action_result)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -981,7 +987,7 @@ class MicrosoftIntuneConnector(BaseConnector):
 
         if phantom.is_fail(ret_val):
             self.save_progress("API to get users failed")
-            self.save_progress(MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
+            self.save_progress(consts.MS_AZURE_TEST_CONNECTIVITY_FAILURE_MESSAGE)
             return self.set_status(phantom.APP_ERROR)
 
         value = response.get("value")
@@ -989,7 +995,7 @@ class MicrosoftIntuneConnector(BaseConnector):
         if value:
             self.save_progress("Got device info")
 
-        self.save_progress(MS_AZURE_TEST_CONNECTIVITY_PASSED)
+        self.save_progress(consts.MS_AZURE_TEST_CONNECTIVITY_PASSED)
 
         return self.set_status(phantom.APP_SUCCESS)
 
@@ -1005,14 +1011,16 @@ class MicrosoftIntuneConnector(BaseConnector):
             "client_secret": self._client_secret,
         }
 
-        req_url = SERVER_TOKEN_URL.format(self._tenant)
+        req_url = consts.SERVER_TOKEN_URL.format(self._tenant)
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
         if not self._admin_access_required:
-            data["scope"] = MS_AZURE_CODE_GENERATION_SCOPE
+            data["scope"] = consts.MS_AZURE_CODE_GENERATION_SCOPE
             data["redirect_uri"] = self._state.get("redirect_uri")
             auth_code = self._state.get("code", None)
-            if self._state.get(MS_AZURE_TOKEN_STRING, {}).get(MS_AZURE_REFRESH_TOKEN_STRING, None):
+            if self._state.get(consts.MS_AZURE_TOKEN_STRING, {}).get(
+                consts.MS_AZURE_REFRESH_TOKEN_STRING, None
+            ):
                 data["refresh_token"] = self._refresh_token
                 data["grant_type"] = "refresh_token"
             elif auth_code:
@@ -1035,13 +1043,13 @@ class MicrosoftIntuneConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if not resp_json.get(MS_AZURE_ACCESS_TOKEN_STRING):
+        if not resp_json.get(consts.MS_AZURE_ACCESS_TOKEN_STRING):
             return action_result.set_status(
                 phantom.APP_ERROR, "Token response did not include an access token"
             )
 
-        if not resp_json.get(MS_AZURE_REFRESH_TOKEN_STRING) and self._refresh_token:
-            resp_json[MS_AZURE_REFRESH_TOKEN_STRING] = self._refresh_token
+        if not resp_json.get(consts.MS_AZURE_REFRESH_TOKEN_STRING) and self._refresh_token:
+            resp_json[consts.MS_AZURE_REFRESH_TOKEN_STRING] = self._refresh_token
 
         try:
             expires_in = resp_json.get("expires_in")
@@ -1056,9 +1064,9 @@ class MicrosoftIntuneConnector(BaseConnector):
         if self._admin_access_required and self._admin_access_granted:
             self._state["admin_consent"] = True
 
-        self._state[MS_AZURE_TOKEN_STRING] = resp_json
-        self._access_token = resp_json.get(MS_AZURE_ACCESS_TOKEN_STRING, None)
-        self._refresh_token = resp_json.get(MS_AZURE_REFRESH_TOKEN_STRING, None)
+        self._state[consts.MS_AZURE_TOKEN_STRING] = resp_json
+        self._access_token = resp_json.get(consts.MS_AZURE_ACCESS_TOKEN_STRING, None)
+        self._refresh_token = resp_json.get(consts.MS_AZURE_REFRESH_TOKEN_STRING, None)
 
         return phantom.APP_SUCCESS
 
@@ -1072,7 +1080,7 @@ class MicrosoftIntuneConnector(BaseConnector):
         :param params: Dictionary of params for the rest API calls
         """
         # maximum page size
-        page_size = MS_AZURE_PAGE_SIZE
+        page_size = consts.MS_AZURE_PAGE_SIZE
         if isinstance(params, dict):
             params.update({"$top": page_size})
         else:
@@ -1095,12 +1103,14 @@ class MicrosoftIntuneConnector(BaseConnector):
             else:
                 action_result.add_data(response)
 
-            if response.get(MS_AZURE_NEXT_LINK_STRING):
-                parsed_url = urlparse.urlparse(response.get(MS_AZURE_NEXT_LINK_STRING))
+            if response.get(consts.MS_AZURE_NEXT_LINK_STRING):
+                parsed_url = urlparse.urlparse(response.get(consts.MS_AZURE_NEXT_LINK_STRING))
                 try:
                     params["$skiptoken"] = urlparse.parse_qs(parsed_url.query).get("$skiptoken")[0]
                 except:
-                    self.debug_print(f"odata.nextLink is {response.get(MS_AZURE_NEXT_LINK_STRING)}")
+                    self.debug_print(
+                        f"odata.nextLink is {response.get(consts.MS_AZURE_NEXT_LINK_STRING)}"
+                    )
                     self.debug_print(
                         "Error occurred while extracting skiptoken from the odata.nextLink"
                     )
@@ -1169,24 +1179,26 @@ class MicrosoftIntuneConnector(BaseConnector):
         self._state = self.load_state()
 
         if self._state is None:
-            return self.set_status(phantom.APP_ERROR, MS_AZURE_STATE_FILE_CORRUPT_ERROR)
+            return self.set_status(phantom.APP_ERROR, consts.MS_AZURE_STATE_FILE_CORRUPT_ERROR)
 
         # get the asset config
         config = self.get_config()
         self._asset_id = self.get_asset_id()
 
-        self._tenant = config[MS_AZURE_CONFIG_TENANT]
-        self._client_id = config[MS_AZURE_CONFIG_CLIENT_ID]
-        self._client_secret = config[MS_AZURE_CONFIG_CLIENT_SECRET]
-        self._admin_access_required = config.get(MS_AZURE_CONFIG_ADMIN_ACCESS_REQUIRED, False)
-        self._admin_access_granted = config.get(MS_AZURE_CONFIG_ADMIN_ACCESS_GRANTED, False)
-        self._access_token = self._state.get(MS_AZURE_TOKEN_STRING, {}).get(
-            MS_AZURE_ACCESS_TOKEN_STRING
+        self._tenant = config[consts.MS_AZURE_CONFIG_TENANT]
+        self._client_id = config[consts.MS_AZURE_CONFIG_CLIENT_ID]
+        self._client_secret = config[consts.MS_AZURE_CONFIG_CLIENT_SECRET]
+        self._admin_access_required = config.get(
+            consts.MS_AZURE_CONFIG_ADMIN_ACCESS_REQUIRED, False
         )
-        self._refresh_token = self._state.get(MS_AZURE_TOKEN_STRING, {}).get(
-            MS_AZURE_REFRESH_TOKEN_STRING
+        self._admin_access_granted = config.get(consts.MS_AZURE_CONFIG_ADMIN_ACCESS_GRANTED, False)
+        self._access_token = self._state.get(consts.MS_AZURE_TOKEN_STRING, {}).get(
+            consts.MS_AZURE_ACCESS_TOKEN_STRING
         )
-        self._base_url = MSADGRAPH_API_URLS[config.get(MS_AZURE_URL, "Global")]
+        self._refresh_token = self._state.get(consts.MS_AZURE_TOKEN_STRING, {}).get(
+            consts.MS_AZURE_REFRESH_TOKEN_STRING
+        )
+        self._base_url = consts.MSADGRAPH_API_URLS[config.get(consts.MS_AZURE_URL, "Global")]
 
         return phantom.APP_SUCCESS
 
