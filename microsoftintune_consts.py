@@ -1,4 +1,4 @@
-# File: microsoftintune_consts.py
+# This source file is microsoftintune_consts.py.
 #
 # Copyright (c) Splunk, 2023-2026
 #

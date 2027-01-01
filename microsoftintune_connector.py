@@ -1,4 +1,4 @@
-# File: microsoftintune_connector.py
+# This source file is microsoftintune_connector.py.
 #
 # Copyright (c) Splunk, 2023-2026
 #
@@ -840,7 +840,6 @@ class MicrosoftIntuneConnector(BaseConnector):
         """Function that handles the test connectivity action, it is much simpler than other action handlers."""
 
         # Progress
-        # self.save_progress("Generating Authentication URL")
         app_state = {}
         action_result = self.add_action_result(ActionResult(param))
 

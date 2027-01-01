@@ -1,4 +1,4 @@
-# File: microsoftintune_view.py
+# This source file is microsoftintune_view.py.
 #
 # Copyright (c) Splunk, 2023-2026
 #
