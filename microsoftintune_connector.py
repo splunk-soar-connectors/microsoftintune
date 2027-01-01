@@ -519,7 +519,7 @@ class MicrosoftIntuneConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = consts.MS_AZURE_RESPONSE_ERROR_MESSAGE.format(
@@ -1107,7 +1107,7 @@ class MicrosoftIntuneConnector(BaseConnector):
                 parsed_url = urlparse.urlparse(response.get(consts.MS_AZURE_NEXT_LINK_STRING))
                 try:
                     params["$skiptoken"] = urlparse.parse_qs(parsed_url.query).get("$skiptoken")[0]
-                except:
+                except BaseException:
                     self.debug_print(
                         f"odata.nextLink is {response.get(consts.MS_AZURE_NEXT_LINK_STRING)}"
                     )
